@@ -30,7 +30,7 @@ const T = {
     for (let r = 0; r < h / bh; r++) for (let x = (r % 2) * -bw / 2; x < w; x += bw) { g.fillStyle = `hsl(${rnd(14, 24)},${rnd(30, 45)}%,${rnd(34, 46)}%)`; g.fillRect(x + 3, r * bh + 3, bw - 6, bh - 6); }
     speckle(g, w, h, .08, 6000);
   }),
-  shingle: () => tex(512, 512, (g, w, h) => { g.fillStyle = '#4a4744'; g.fillRect(0, 0, w, h); for (let r = 0; r < 16; r++) for (let x = (r % 2) * -16; x < w; x += 32) { g.fillStyle = `hsl(25,${rnd(3, 8)}%,${rnd(22, 32)}%)`; g.fillRect(x + 1, r * 32 + 1, 30, 30); } speckle(g, w, h, .1, 8000); }),
+  shingle: () => tex(512, 512, (g, w, h) => { g.fillStyle = '#3d4044'; g.fillRect(0, 0, w, h); for (let r = 0; r < 16; r++) for (let x = (r % 2) * -16; x < w; x += 32) { g.fillStyle = `hsl(212,${rnd(3, 7)}%,${rnd(20, 30)}%)`; g.fillRect(x + 1, r * 32 + 1, 30, 30); } speckle(g, w, h, .1, 8000); }),
   grass: () => tex(512, 512, (g, w, h) => { g.fillStyle = '#5f8a3a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 26000; i++) { g.fillStyle = `hsl(${rnd(75, 100)},${rnd(35, 55)}%,${rnd(25, 45)}%)`; g.fillRect(rnd(0, w), rnd(0, h), 1.5, rnd(2, 5)); } }),
   asphalt: () => tex(512, 512, (g, w, h) => { g.fillStyle = '#3c3e41'; g.fillRect(0, 0, w, h); speckle(g, w, h, .2, 20000); }),
   fence: () => tex(256, 256, (g, w, h) => { for (let x = 0; x < w; x += 16) { g.fillStyle = `hsl(28,${rnd(25, 35)}%,${rnd(36, 46)}%)`; g.fillRect(x, 0, 15, h); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x + 15, 0, 1, h); } }),
@@ -66,6 +66,10 @@ export function makeMaterials() {
     asphalt: std({ map: T.asphalt(), roughness: .95 }),
     curb: std({ color: 0xc9c6c0, roughness: .9 }),
     fence: std({ map: T.fence(), roughness: .95 }),
+    road: std({ map: T.concrete(), color: 0xd8d2c6, roughness: .95 }), shoulder: std({ color: 0x8c8a6c, roughness: 1 }),
+    gravel: std({ map: T.concrete(), color: 0xa89f90, roughness: 1 }), stone: std({ color: 0x8a8580, roughness: .95, side: THREE.DoubleSide }),
+    metalWall: std({ color: 0xe9e8e2, roughness: .55, metalness: .25 }), metalGable: std({ color: 0xe9e8e2, roughness: .55, metalness: .25, side: THREE.DoubleSide }),
+    metalRoof: std({ color: 0xf4f4f0, roughness: .4, metalness: .35 }),
     // furniture palette
     fabric: std({ color: 0x5d6670, roughness: .95 }), fabric2: std({ color: 0xb8ad9c, roughness: .95 }), linen: std({ color: 0xf1ede6, roughness: 1 }),
     woodD: std({ color: 0x4a3322, roughness: .6 }), woodM: std({ color: 0x8a6440, roughness: .6 }), woodL: std({ color: 0xc8a57a, roughness: .6 }),
@@ -76,8 +80,8 @@ export function makeMaterials() {
     car1: std({ color: 0x2a3d5c, roughness: .25, metalness: .6 }), car2: std({ color: 0x8b1e1e, roughness: .25, metalness: .6 }), tire: std({ color: 0x141414, roughness: .9 }),
   });
   // UVs are in metres: repeat = 1 / (texture size in metres)
-  const size = { wood: 1.6, tile: 1.2, carpet: .8, concrete: 2.4, porch: 2.4, drive: 3, brick: 1.4, roof: 1.5, grass: 3, asphalt: 4, fence: 1.2 };
-  for (const [k, s] of Object.entries(size)) { const t = M[k].map; if (t) { if (k === 'porch' || k === 'drive') { M[k].map = t.clone(); M[k].map.needsUpdate = true; } M[k].map.repeat.set(1 / s, 1 / s); } }
+  const size = { wood: 1.6, tile: 1.2, carpet: .8, concrete: 2.4, porch: 2.4, drive: 3, brick: 1.4, roof: 1.5, grass: 3, asphalt: 4, fence: 1.2, road: 4, gravel: 1.5 };
+  for (const [k, s] of Object.entries(size)) { const t = M[k].map; if (t) { if (['porch', 'drive', 'road', 'gravel'].includes(k)) { M[k].map = t.clone(); M[k].map.needsUpdate = true; } M[k].map.repeat.set(1 / s, 1 / s); } }
   return M;
 }
 export const floorMat = (kind) => ({ wood: M.wood, tile: M.tile, carpet: M.carpet, concrete: M.concrete, porch: M.porch, drive: M.drive })[kind] || M.wood;

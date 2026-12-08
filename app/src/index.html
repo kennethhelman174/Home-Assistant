@@ -79,12 +79,13 @@ kbd{background:rgba(255,255,255,.1);border-radius:4px;padding:0 5px;font-size:11
 .toggle.on{background:var(--amber)}.toggle.on i{left:21px}
 /* labels + pins */
 #labels,#pins{position:fixed;inset:0;pointer-events:none;z-index:5}
-.rlabel{position:absolute;transform:translate(-50%,-50%);font-size:11.5px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);white-space:nowrap;padding:2px 8px;border-radius:8px;background:rgba(10,14,20,.45);pointer-events:auto;cursor:pointer}
+.rlabel{position:absolute;transform:translate(-50%,-50%);font-size:10px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);white-space:nowrap;padding:1px 6px;border-radius:8px;background:rgba(10,14,20,.45);pointer-events:auto;cursor:pointer}
+.rlabel .cnt{display:inline-grid;place-items:center;min-width:14px;height:14px;margin-left:5px;padding:0 3px;border-radius:7px;background:var(--amber);color:#1a1005;font-size:9px;font-weight:700;vertical-align:1px}
 .rlabel:hover{background:rgba(255,180,84,.6);color:#1a1005;text-shadow:none}
-.pin{position:absolute;left:0;top:0;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;display:grid;place-items:center;pointer-events:auto;background:rgba(16,21,29,.78);border:1.5px solid rgba(255,255,255,.15);color:var(--mu);transition:background .2s,color .2s,opacity .2s}
+.pin{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;display:grid;place-items:center;pointer-events:auto;background:rgba(16,21,29,.78);border:1.5px solid rgba(255,255,255,.15);color:var(--mu);transition:background .2s,color .2s,opacity .2s}
 .pin.on{color:#111;background:var(--tint);border-color:transparent;box-shadow:0 0 14px color-mix(in srgb,var(--tint) 70%,transparent)}
 .pin.miss{border-style:dashed;opacity:.6}.pin.alarm{animation:pulse 1s infinite}
-.pin .tip{position:absolute;bottom:38px;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(10,14,20,.85);color:var(--tx);font-size:11.5px;padding:4px 8px;border-radius:8px;opacity:0;transition:.15s;pointer-events:none}
+.pin .tip{position:absolute;bottom:27px;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(10,14,20,.85);color:var(--tx);font-size:11.5px;padding:4px 8px;border-radius:8px;opacity:0;transition:.15s;pointer-events:none}
 .pin:hover .tip{opacity:1}
 @keyframes pulse{50%{transform:scale(1.25)}}
 body.editing .pin{border-color:var(--amber)}
@@ -129,7 +130,7 @@ body.touch #joy{display:block}
 #cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.6);z-index:4;pointer-events:none}
 body.walking #left,body.walking #labels{display:none}
 body.kiosk #btn-edit,body.kiosk #btn-settings,body.kiosk .kh{display:none}
-body.plan #labels .rlabel{font-size:12.5px}
+body.plan #labels .rlabel{font-size:11px}
 @media (max-width:760px){#left{width:calc(100% - 24px);top:auto;bottom:62px;max-height:45%}body.left-closed #left{transform:translateY(calc(100% + 80px))}#left-toggle{display:none}#room,#edit{left:12px;right:12px;width:auto;top:auto;bottom:62px;max-height:60%;transform:translateY(calc(100% + 80px))}#room.open,#edit.open{transform:none}.tb span{display:none}.brand small{display:none}}
 </style>
 </head>

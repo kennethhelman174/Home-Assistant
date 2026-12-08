@@ -180,20 +180,29 @@ export const BUILTINS = {
 };
 
 // ---------------------------------------------------------------------------------------------
-// SITE  (lot, street, side-load driveway). Plan coordinates; negative y = toward the street.
+// SITE  (lot, road, side-load driveway). Plan coordinates; negative y = toward the road.
+// Traced from aerial imagery of the lot: the house faces west onto Gunsmoke Dr, so plan +y is
+// east and plan +x (the garage side) is south. One-acre lot, about 120 ft wide and 400 ft deep.
 // ---------------------------------------------------------------------------------------------
 export const SITE = {
-  lot: { x0: -150, x1: 900, y0: -330, y1: 1250 },
-  streetY: -330,                      // back of curb
-  sidewalk: [-318, -270],             // y range of the public sidewalk
-  // Side-load drive: a straight run from the street up the right side yard, then a wide apron
-  // in front of the east-facing garage door so cars swing in sideways.
-  drive: [[620, -330], [790, -330], [790, 250], [457.7, 250], [457.7, -6], [620, -6]],
-  walk: [[150, -270], [196, -270], [196, -2], [150, -2]],      // front walk to the porch
-  walkToDrive: [[196, -150], [620, -150], [620, -114], [196, -114]],
-  fence: [[0, 700], [-150, 700], [-150, 1250], [900, 1250], [900, 300], [460.7, 300]],
+  lot: { x0: -472, x1: 976, y0: -790, y1: 3950 },
+  roadY: -790,                        // edge of the road pavement (no curb, no sidewalk)
+  roadW: 260,                         // county road width
+  // Side-load drive: a long straight run from the road down the south side yard, then a wide
+  // apron in front of the south-facing garage door so cars swing in sideways.
+  drive: [[630, -790], [790, -790], [790, 250], [457.7, 250], [457.7, -6], [630, -6]],
+  walkToDrive: [[196, -2], [196, -110], [630, -110], [630, -70], [236, -70], [236, -2]],
+  // Wood privacy fence around the back yard; it ties into the side walls of the house.
+  fence: [[0, 472], [-472, 472], [-472, 1827], [976, 1827], [976, 567], [460.7, 567]],
+  shop: { x0: 600, x1: 960, y0: 1290, y1: 1790 },   // metal shop building, south-east corner of the yard
+  firepit: [-170, 630],                // round feature in the north side yard
+  // Small ornamental trees in the front yard (from the aerial), [x, y, height, spread]
+  trees: [[315, -567, 200, 70], [-95, -189, 180, 60], [-300, -420, 220, 75], [470, -260, 170, 55], [-380, 330, 230, 80]],
+  // Neighbouring houses [x, y, w, d] and their shops; across the road on the west side too.
+  neighbours: [[-1500, 60, 460, 760], [1500, 60, 460, 760], [-1000, -2350, 460, 760], [500, -2350, 460, 760], [2000, -2350, 460, 760]],
+  shops: [[-1350, 1250, 360, 420], [1650, 1400, 340, 400], [-900, -3600, 340, 380], [650, -3500, 300, 360]],
 };
 
 // Front door direction → plan-up compass bearing (deg). 0 = plan up is true north.
 export const FACING = { S: 0, SW: 45, W: 90, NW: 135, N: 180, NE: 225, E: 270, SE: 315 };
-export const GEO = { lat: 33.1645, lon: -96.3550 }; // Farmersville, TX
+export const GEO = { lat: 33.1088, lon: -96.3384 }; // 3177 Gunsmoke Dr, Farmersville, TX

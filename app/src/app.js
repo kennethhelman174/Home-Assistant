@@ -201,7 +201,8 @@ addEventListener('blur', () => keys.clear());
 const labelsEl = $('#labels'), pinsEl = $('#pins');
 const SMALL = new Set(['linen', 'closet2', 'closet3', 'prim_entry', 'pantry', 'walkin']);
 const labels = ROOMS.map(r => { const el = document.createElement('div'); el.className = 'rlabel'; el.onclick = () => selectRoom(r.id); labelsEl.appendChild(el); return { r, el, w: toW(...roomCenter(r), 2) }; });
-function refreshLabels() { labels.forEach(l => { const a = Math.abs(polyArea(l.r.poly)) / 144; l.el.innerHTML = st.mode === 'plan' ? `${esc(l.r.name)}<br><small style="opacity:.75;font-weight:500">${a.toFixed(0)} sq ft</small>` : esc(l.r.name); }); }
+const roomActive = {};
+function refreshLabels() { labels.forEach(l => { const a = Math.abs(polyArea(l.r.poly)) / 144, n = roomActive[l.r.id] || 0, cnt = n ? `<span class="cnt" title="${n} active">${n}</span>` : ''; l.el.innerHTML = st.mode === 'plan' ? `${esc(l.r.name)}${cnt}<br><small style="opacity:.75;font-weight:500">${a.toFixed(0)} sq ft</small>` : esc(l.r.name) + cnt; }); }
 const v3 = new THREE.Vector3();
 function project(w, el, extra = '') {
   v3.copy(w).project(camera); const on = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
@@ -220,6 +221,8 @@ function layoutOverlays() {
     const it = p.it; if (!it.world) return;
     let show = prefs.pins !== 'off' && !(prefs.pins === 'active' && !p.active && !p.alarm);
     if (st.mode === 'walk') show = show && camera.position.distanceTo(it.world) < 7.5;
+    // Zoomed out: rooms show a count badge instead of every pin; pick a room (or zoom in) to see its devices.
+    else if (!st.edit && !p.alarm) show = show && (st.room ? it.cfg.room === st.room : st.mode === 'orbit' && dist <= 14);
     if (st.mode !== 'walk' && prefs.shell === 'cut' && it.world.y > clip.constant + .3 && !p.alarm && st.mode !== 'plan') show = show && (!st.room || it.cfg.room === st.room);
     if (!show) { p.el.style.display = 'none'; return; }
     p.el.style.display = ''; const w = it.world.clone(); if (st.mode !== 'walk') w.y = Math.min(w.y, clip.constant);
@@ -239,8 +242,11 @@ function refreshPins() {
   pins.forEach(p => {
     const s = ha.get(p.it.cfg.entity), sm = summary(p.it.cfg, s, ha); p.active = sm.active; p.alarm = !!sm.alarm;
     p.el.className = `pin ${sm.active ? 'on' : ''} ${s ? '' : 'miss'} ${sm.alarm ? 'alarm' : ''}`; p.el.style.setProperty('--tint', sm.tint);
-    p.el.innerHTML = icon(typeIcon(p.it.cfg, s), 16) + `<span class="tip">${esc(p.it.cfg.name)} · ${esc(sm.text)}</span>`;
+    p.el.innerHTML = icon(typeIcon(p.it.cfg, s), 12) + `<span class="tip">${esc(p.it.cfg.name)} · ${esc(sm.text)}</span>`;
   });
+  for (const k in roomActive) delete roomActive[k];
+  pins.forEach(p => { if (p.active) roomActive[p.it.cfg.room] = (roomActive[p.it.cfg.room] || 0) + 1; });
+  refreshLabels();
 }
 
 // ------------------------------------------------------------------ card
