@@ -1,0 +1,12 @@
+{
+  "domain": "gunsmoke_3d",
+  "name": "Gunsmoke 3D Home",
+  "codeowners": ["@kennethhelman174"],
+  "config_flow": true,
+  "dependencies": ["http", "frontend"],
+  "documentation": "https://github.com/kennethhelman174/Home-Assistant",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/kennethhelman174/Home-Assistant/issues",
+  "version": "2.0.0"
+}

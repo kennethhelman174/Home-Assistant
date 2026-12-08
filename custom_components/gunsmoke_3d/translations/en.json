@@ -1,0 +1,6 @@
+{
+  "config": {
+    "step": { "user": { "title": "Gunsmoke 3D Home", "description": "Adds the 3D house dashboard to your sidebar. Nothing else to configure." } },
+    "abort": { "single_instance_allowed": "Already set up." }
+  }
+}
