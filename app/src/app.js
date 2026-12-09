@@ -166,12 +166,13 @@ function stepWalk(dt) {
 // ------------------------------------------------------------------ cutaway / shell
 let clipTarget = 1.35;
 function applyShell() {
-  const shell = st.mode === 'walk' ? 'full' : st.mode === 'plan' ? 'cut' : prefs.shell;
+  // with the roof on, focusing a room lifts it off (and cuts the walls) so you can see in; it drops back on the overview
+  const shell = st.mode === 'walk' ? 'full' : st.mode === 'plan' ? 'cut' : prefs.shell === 'roof' && st.room ? 'cut' : prefs.shell;
   clipTarget = st.mode === 'plan' ? 1.15 : shell === 'cut' ? 1.35 : 50;
   house.G.ceilings.visible = st.mode === 'walk';
   const roof = house.G.roof, want = shell === 'roof' && st.mode === 'orbit';
-  if (want && !roof.visible) { roof.visible = true; tween(900, k => roof.position.y = 25 * (1 - ease(k))); roof.position.y = 25; }
-  else if (!want && roof.visible) tween(600, k => { roof.position.y = 25 * ease(k); if (k >= 1) roof.visible = false; });
+  if (want && (!roof.visible || roof._leaving)) { roof._leaving = false; roof.visible = true; roof.position.y = 25; tween(900, k => roof.position.y = 25 * (1 - ease(k)), 'roof'); }
+  else if (!want && roof.visible && !roof._leaving) { roof._leaving = true; tween(600, k => { roof.position.y = 25 * ease(k); if (k >= 1) { roof.visible = false; roof._leaving = false; } }, 'roof'); }
   $$('[data-shell]').forEach(b => b.classList.toggle('act', b.dataset.shell === prefs.shell && st.mode === 'orbit'));
   $$('[data-mode]').forEach(b => b.classList.toggle('act', b.dataset.mode === st.mode));
 }
@@ -198,10 +199,26 @@ function click(e) {
     const h = ray(e).intersectObjects(house.floorMeshes, false)[0]; if (h) { const p = h.point; walk.glide = [p.x / S, -p.z / S]; }
     return;
   }
+  if (dismissedThisTap) return;                       // the tap only closed a panel
   const it = pickDevice(e); if (it && prefs.pins === 'off') { openCard(it, { x: e.clientX, y: e.clientY }); return; }
-  const r = pickRoom(e); if (r) selectRoom(r); else if (!st.card) { st.room = null; drawOutline(); updateUI(); }
-  closeCard();
+  if (st.card) { closeCard(); return; }               // tapping off a device card closes just the card
+  const r = pickRoom(e);
+  if (r && r !== st.room) selectRoom(r);
+  else if (st.room) {                                  // tapped off the room (or on it again): close its panel
+    if (prefs.shell === 'roof' && st.mode === 'orbit') goHome();     // the roof comes back, so pull out to see the house
+    else { st.room = null; drawOutline(); updateUI(); }
+  }
 }
+// ---- tap outside an open panel closes it
+let dismissedThisTap = false;
+const leftIsOverlay = () => touch || innerWidth <= 1100;
+document.addEventListener('pointerdown', (e) => {
+  const t = e.target, inside = (sel) => t.closest(sel);
+  dismissedThisTap = false;
+  if ($('#timebox').classList.contains('open') && !inside('#timebox,#btn-time')) { $('#timebox').classList.remove('open'); dismissedThisTap = true; }
+  if (st.card && !inside('#card,#pins,#room,#left,#edit') && t !== canvas) { closeCard(); dismissedThisTap = true; }
+  if (leftIsOverlay() && !document.body.classList.contains('left-closed') && !inside('#left,.brand,#modal')) { document.body.classList.add('left-closed'); dismissedThisTap = true; }
+}, true);
 function selectRoom(id, flyTo = true) {
   st.room = id; drawOutline(); updateUI(); if (!flyTo) return;
   const r = roomById(id), [cx, cy] = roomCenter(r), xs = r.poly.map(p => p[0]), ys = r.poly.map(p => p[1]);
@@ -357,7 +374,7 @@ function renderTop() {
 let uiQueued = false;
 function updateUI() {
   if (uiQueued) return; uiQueued = true;
-  requestAnimationFrame(() => { uiQueued = false; renderLeft(); renderRoom(); renderChips(); renderTop(); refreshPins(); refreshLabels(); if (st.card) renderCard(); if (st.edit) renderEdit(false); });
+  requestAnimationFrame(() => { uiQueued = false; applyShell(); renderLeft(); renderRoom(); renderChips(); renderTop(); refreshPins(); refreshLabels(); if (st.card) renderCard(); if (st.edit) renderEdit(false); });
 }
 
 // ------------------------------------------------------------------ toolbar, settings, time
@@ -605,7 +622,10 @@ function frame() {
   await ha.connect();
   await loadLayout();
   rebuildDevices(); updateWeather();
-  if (!touch && innerWidth > 900) document.body.classList.remove('left-closed');
+  if (!leftIsOverlay()) document.body.classList.remove('left-closed');
+  // panels sit just under the toolbar, which wraps to two rows on narrow screens
+  const syncTop = () => document.documentElement.style.setProperty('--top', Math.round($('#top').getBoundingClientRect().bottom + 10) + 'px');
+  syncTop(); addEventListener('resize', syncTop);
   requestAnimationFrame(frame);
   const v = q.get('view'), qr = roomById(q.get('room')) ? q.get('room') : null;
   if (v === 'plan') { st.room = qr; setMode('plan'); } else if (v === 'walk') enterRoom(qr || 'living'); else if (qr) selectRoom(qr);

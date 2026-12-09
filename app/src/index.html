@@ -32,14 +32,15 @@ code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:5px;font-siz
 .tb:hover{background:rgba(255,255,255,.08);color:var(--tx)}.tb.act{background:rgba(255,180,84,.16);color:var(--amber)}
 .tb[data-val=active]{color:var(--cool)}.tb[data-val=off]{opacity:.45}
 .sep{width:1px;height:22px;background:var(--line);margin:0 3px}
-#timebox{position:absolute;top:52px;right:0;padding:12px 14px;width:270px;display:none}#timebox.open{display:block}
+#timebox{position:absolute;top:52px;right:0;padding:12px 14px;width:270px;display:none;background:rgba(16,21,29,.95);z-index:12}#timebox.open{display:block}
 #timebox .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 /* left */
-#left{position:fixed;left:12px;top:78px;bottom:70px;width:300px;z-index:9;display:flex;flex-direction:column;transition:transform .35s}
+#left{position:fixed;left:12px;top:var(--top,78px);bottom:70px;width:300px;z-index:9;display:flex;flex-direction:column;transition:transform .35s}
 body.left-closed #left{transform:translateX(-325px)}
 #left-body{overflow:auto;padding:16px;flex:1;scrollbar-width:thin}
 #left-toggle{position:absolute;right:-30px;top:14px;width:26px;height:44px;border-radius:0 10px 10px 0;background:var(--glass);border:1px solid var(--line);border-left:0;color:var(--mu);display:grid;place-items:center}
 body.left-closed #left-toggle svg{transform:rotate(180deg)}
+body.touch #left-toggle{right:-42px;width:38px;height:60px;top:10px}
 .hello h2{font-size:22px;font-weight:650}.hello p{color:var(--mu);font-size:12.5px}
 .wx{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--mu)}.wx b{color:var(--tx);font-size:18px}
 h3{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--mu);font-weight:600;margin:18px 0 8px}
@@ -64,7 +65,7 @@ kbd{background:rgba(255,255,255,.1);border-radius:4px;padding:0 5px;font-size:11
 #chips::-webkit-scrollbar{display:none}
 .chip{flex:none;padding:7px 13px;border-radius:99px;color:var(--mu);font-size:12.5px;white-space:nowrap}.chip:hover{color:var(--tx);background:rgba(255,255,255,.06)}.chip.act{background:var(--amber);color:#1a1005;font-weight:600}
 /* room panel */
-#room{position:fixed;right:12px;top:78px;width:320px;max-height:calc(100% - 150px);z-index:9;display:flex;flex-direction:column;transform:translateX(345px);transition:transform .35s;overflow:hidden}
+#room{position:fixed;right:12px;top:var(--top,78px);width:320px;max-height:calc(100% - var(--top,78px) - 72px);z-index:9;display:flex;flex-direction:column;transform:translateX(345px);transition:transform .35s;overflow:hidden}
 #room.open{transform:none}
 .rh{display:flex;justify-content:space-between;align-items:flex-start;padding:16px 16px 6px}.rh small{color:var(--mu);font-size:11px;text-transform:uppercase;letter-spacing:.12em}.rh h2{font-size:20px}
 .x{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--mu)}.x:hover{background:rgba(255,255,255,.08);color:var(--tx)}
@@ -101,7 +102,7 @@ body.editing .pin{border-color:var(--amber)}
 .thermo{display:flex;align-items:center;justify-content:space-between;padding:6px 0}.thermo b{font-size:34px;display:block;text-align:center}.thermo small{color:var(--mu);display:block;text-align:center}.thermo button{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.08);display:grid;place-items:center}
 .cam img{width:100%;border-radius:10px;display:block}.nocam{padding:30px;text-align:center;color:var(--mu);background:rgba(255,255,255,.04);border-radius:10px}
 /* edit drawer */
-#edit{position:fixed;right:12px;top:78px;bottom:70px;width:360px;z-index:11;display:flex;flex-direction:column;transform:translateX(390px);transition:transform .35s}
+#edit{position:fixed;right:12px;top:var(--top,78px);bottom:70px;width:360px;z-index:11;display:flex;flex-direction:column;transform:translateX(390px);transition:transform .35s}
 #edit.open{transform:none}
 .eh{padding:14px 14px 10px;border-bottom:1px solid var(--line)}.eh h2{font-size:17px;display:flex;justify-content:space-between;align-items:center}
 .eadd{display:flex;gap:6px;margin-top:10px}.eadd select{flex:1}
