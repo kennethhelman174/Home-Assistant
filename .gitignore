@@ -1,3 +1,9 @@
 node_modules/
 app/dist/
 __pycache__/
+
+blender/*.blend
+blender/*.blend1
+blender/*.glb
+blender/renders/
+blender/textures/

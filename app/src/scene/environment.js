@@ -27,6 +27,9 @@ export class Environment {
     this.sun.shadow.bias = -.0006; this.sun.shadow.normalBias = .04; this.sun.target.position.copy(center); scene.add(this.sun, this.sun.target);
     this.moon = new THREE.DirectionalLight(0x8fa8ff, 0); this.moon.target.position.copy(center); scene.add(this.moon, this.moon.target);
     this.hemi = new THREE.HemisphereLight(0xcfe3ff, 0x6b5e4b, .5); scene.add(this.hemi);
+    // image-based sky light: a second Sky rendered into a PMREM env map (soft fill + reflections, like Blender's sky)
+    this.pmrem = new THREE.PMREMGenerator(renderer); this.envSky = new Sky(); this.envSky.scale.setScalar(900);
+    this.envScene = new THREE.Scene(); this.envScene.add(this.envSky); this.envRT = null; this.envKey = '';
     // stars
     const n = 1800, p = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { const z = Math.random(), a = Math.random() * Math.PI * 2, r = Math.sqrt(1 - z * z); p.set([r * Math.cos(a) * 2000, z * 2000, r * Math.sin(a) * 2000], i * 3); }
@@ -57,7 +60,7 @@ export class Environment {
     this.sun.position.copy(this.center).addScaledVector(dir.y > .02 ? dir : new THREE.Vector3(dir.x, .02, dir.z).normalize(), 90);
     this.sun.intensity = 3.4 * day * cloud; this.sun.color.setHSL(.095 - .03 * dusk, .25 + .5 * dusk, .78 - .18 * dusk);
     this.sun.castShadow = elev > -1;
-    this.hemi.intensity = (.14 + .62 * day) * (k === 'clear' ? 1 : 1.1); this.hemi.color.setHSL(.6, .5 - .2 * (1 - day), .65 + .2 * day); this.hemi.groundColor.setHSL(.09, .25, .3 * day + .06);
+    this.hemi.intensity = (.1 + .36 * day) * (k === 'clear' ? 1 : 1.1);   // the sky env map supplies the rest this.hemi.color.setHSL(.6, .5 - .2 * (1 - day), .65 + .2 * day); this.hemi.groundColor.setHSL(.09, .25, .3 * day + .06);
     this.moon.position.set(-dir.x * 60 + this.center.x, Math.max(12, -dir.y * 70), -dir.z * 60 + this.center.z);
     this.moon.intensity = .6 * (1 - day) * (k === 'clear' || k === 'part' ? 1 : .5);
     const u = this.sky.material.uniforms; u.sunPosition.value.copy(dir);
@@ -67,6 +70,18 @@ export class Environment {
     this.scene.fog.color.setHSL(.6, .25 * day + .1, .08 + .62 * day);
     this.scene.fog.density = k === 'fog' ? .018 : k === 'rain' || k === 'snow' ? .005 : .0009;
     this.isNight = elev < -2;
+    this.updateEnv(day);
+  }
+  updateEnv(day) {
+    const key = `${Math.round(this.elev / 2)}|${Math.round(this.az / 4)}|${this.kind}`;
+    if (key === this.envKey) return; this.envKey = key;
+    const src = this.sky.material.uniforms, dst = this.envSky.material.uniforms;
+    for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG']) dst[k].value = src[k].value;
+    dst.sunPosition.value.copy(src.sunPosition.value);
+    const rt = this.pmrem.fromScene(this.envScene, 0, 1, 2000);
+    if (this.envRT) this.envRT.dispose(); this.envRT = rt;
+    this.scene.environment = rt.texture;
+    this.scene.environmentIntensity = .22 * day + .02;
   }
   tick(dt, t, camPos) {
     this.sky.position.copy(camPos);

@@ -84,4 +84,16 @@ export function makeMaterials() {
   for (const [k, s] of Object.entries(size)) { const t = M[k].map; if (t) { if (['porch', 'drive', 'road', 'gravel'].includes(k)) { M[k].map = t.clone(); M[k].map.needsUpdate = true; } M[k].map.repeat.set(1 / s, 1 / s); } }
   return M;
 }
+// Swap in the tiling textures baked in Blender (blender/dashboard_export.py). Tile sizes in metres
+// must match TILES there. If the files are missing (page opened from disk) the canvas textures stay.
+const BAKED = { brick: ['brick', .86], roof: ['shingle', 1.32] };
+export function loadBakedTextures(base = 'assets/') {
+  const loader = new THREE.TextureLoader();
+  const load = (file, srgb) => new Promise((res, rej) => loader.load(base + file, t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; res(t); }, undefined, rej));
+  return Promise.all(Object.entries(BAKED).map(async ([key, [name, size]]) => {
+    const [map, nrm] = await Promise.all([load(`${name}_color.jpg`, true), load(`${name}_normal.jpg`, false)]);
+    for (const t of [map, nrm]) t.repeat.set(1 / size, 1 / size);
+    const m = M[key]; m.map = map; m.normalMap = nrm; m.normalScale.set(1, 1); m.color.set(0xffffff); m.needsUpdate = true;
+  })).then(() => true, () => false);
+}
 export const floorMat = (kind) => ({ wood: M.wood, tile: M.tile, carpet: M.carpet, concrete: M.concrete, porch: M.porch, drive: M.drive })[kind] || M.wood;

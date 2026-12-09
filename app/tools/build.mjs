@@ -16,4 +16,11 @@ const html = fs.readFileSync('src/index.html', 'utf8').replace('/*BUNDLE*/', () 
 for (const o of ['dist/index.html', '../custom_components/gunsmoke_3d/www/index.html']) {
   fs.mkdirSync(path.dirname(o), { recursive: true }); fs.writeFileSync(o, html);
   console.log(`${o}  ${(html.length / 1024).toFixed(0)} KB`);
+  // Blender exterior (exterior.glb + wall textures) is served next to the page; the page falls back
+  // to its built-in shapes when these files cannot be loaded (e.g. opened straight from disk).
+  if (fs.existsSync('assets')) {
+    const dst = path.join(path.dirname(o), 'assets'); fs.mkdirSync(dst, { recursive: true });
+    let kb = 0; for (const f of fs.readdirSync('assets')) { fs.copyFileSync(path.join('assets', f), path.join(dst, f)); kb += fs.statSync(path.join('assets', f)).size / 1024; }
+    console.log(`${dst}  ${kb.toFixed(0)} KB`);
+  }
 }

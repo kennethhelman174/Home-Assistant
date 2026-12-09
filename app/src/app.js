@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { ROOMS, ROOM_ORDER, BOUNDS, FACING, WALLS, H, SITE, VIEWS } from './plan/house.js';
 import { roomAt, roomById, roomCenter, polyArea, wallFrame, wallOpenings, ceilAt } from './plan/geom.js';
-import { M, S, toW, makeMaterials } from './scene/materials.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { M, S, toW, makeMaterials, loadBakedTextures } from './scene/materials.js';
 import { buildHouse } from './scene/house3d.js';
 import { buildSite } from './scene/site.js';
 import { Environment, sunPosition, weatherKind } from './scene/environment.js';
@@ -37,7 +38,24 @@ const CENTER = toW((BOUNDS.x0 + BOUNDS.x1) / 2, (BOUNDS.y0 + BOUNDS.y1) / 2, 0);
 makeMaterials();
 const env = new Environment(scene, renderer, CENTER); env.facing = prefs.facing;
 const house = buildHouse(); scene.add(house.root); house.G.furn.visible = prefs.furn;
-scene.add(buildSite());
+let site = buildSite(); scene.add(site);
+// Exterior modelled in Blender (blender/build_house.py --export): yard, fence, shop, trees, neighbours and
+// the roof, plus baked brick/shingle textures. Replaces the built-in shapes once it loads; kept if it can't.
+loadBakedTextures();
+new GLTFLoader().load('assets/exterior.glb', (gltf) => {
+  const ext = gltf.scene; ext.name = 'exterior';
+  const roofParts = [];
+  ext.traverse(o => {
+    if (!o.isMesh) return;
+    const mn = o.material?.name || '';
+    o.castShadow = !/pasture|lawn|road|concrete|drive/i.test(mn); o.receiveShadow = true;
+    if (mn === 'lawn') o.material.color.setRGB(.78, .95, .66);       // real-time lighting is brighter than Cycles'
+    if (mn === 'pasture') o.material.color.setRGB(.86, .9, .74);
+    if (/^roof/i.test(o.name)) roofParts.push(o);
+  });
+  if (roofParts.length) { house.G.roof.clear(); roofParts.forEach(o => house.G.roof.add(o)); }
+  scene.remove(site); site = ext; scene.add(ext);
+}, undefined, () => console.info('Blender exterior not available; using built-in site'));
 // cutaway: one clipping plane shared by everything that is "wall height"
 const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1.35);
 [M.wall, M.wallGarage, M.brick, M.trim, M.glass, M.frame, M.door, M.doorInt, M.slat, M.garageDoor, M.cabinet, M.mirror].forEach(m => { m.clippingPlanes = [clip]; m.clipShadows = true; });
