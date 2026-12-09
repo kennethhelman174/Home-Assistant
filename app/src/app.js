@@ -59,6 +59,19 @@ new GLTFLoader().load('assets/exterior.glb', (gltf) => {
 // cutaway: one clipping plane shared by everything that is "wall height"
 const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1.35);
 [M.wall, M.wallGarage, M.brick, M.trim, M.glass, M.frame, M.door, M.doorInt, M.slat, M.garageDoor, M.cabinet, M.mirror].forEach(m => { m.clippingPlanes = [clip]; m.clipShadows = true; });
+// Detailed furniture modelled in Blender (blender/furniture.py), one merged mesh per material.
+// Same layout as plan/furniture.js; the simple shapes stay if the file can't load.
+new GLTFLoader().load('assets/furniture.glb', (gltf) => {
+  const g = house.G.furn; g.clear();
+  gltf.scene.traverse(o => {
+    if (!o.isMesh) return;
+    const mn = o.material?.name || '';
+    o.castShadow = !/rug/.test(mn); o.receiveShadow = true;
+    o.material.clippingPlanes = [clip]; o.material.clipShadows = true;
+    if (/glass|mirror/.test(mn)) o.material.depthWrite = false;
+  });
+  g.add(gltf.scene);
+}, undefined, () => console.info('Blender furniture not available; using built-in shapes'));
 const ha = new HA(); window.ha = ha;
 const layer = new DeviceLayer(scene, house, ha);
 let devs = [], usingSample = false;

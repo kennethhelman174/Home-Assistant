@@ -174,3 +174,38 @@ def run(g):
     try: bpy.ops.export_scene.gltf(**kw, export_jpeg_quality=85)
     except TypeError: bpy.ops.export_scene.gltf(**kw)
     print('exported', path, round(os.path.getsize(path) / 1024), 'KB')
+    export_furniture(assets)
+
+
+def _select(obs, active=None):
+    for o in bpy.context.view_layer.objects: o.select_set(False)
+    for o in obs: o.select_set(True)
+    bpy.context.view_layer.objects.active = active or (obs[0] if obs else None)
+
+
+def export_furniture(assets):
+    """Furniture collection -> app/assets/furniture.glb, merged into one world-space mesh per material."""
+    coll = bpy.data.collections['Furniture']
+    for o in [o for o in coll.objects if o.get('cutter')]:
+        pass  # removed after the booleans are applied
+    meshes = [o for o in coll.objects if o.type == 'MESH' and not o.get('cutter')]
+    for o in meshes:
+        if o.modifiers:
+            _select([o]); [bpy.ops.object.modifier_apply(modifier=m.name) for m in list(o.modifiers)]
+    for o in [o for o in coll.objects if o.get('cutter')]: bpy.data.objects.remove(o)
+    _select(meshes); bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM')
+    for o in [o for o in coll.objects if o.type == 'EMPTY']: bpy.data.objects.remove(o)
+    by_mat = {}
+    for o in meshes: by_mat.setdefault(o.data.materials[0].name, []).append(o)
+    merged = []
+    for name, obs in by_mat.items():
+        _select(obs, obs[0])
+        if len(obs) > 1: bpy.ops.object.join()
+        ob = bpy.context.view_layer.objects.active; ob.name = name.replace('F_', 'furn_')
+        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        merged.append(ob)
+    _select(merged)
+    path = os.path.join(assets, 'furniture.glb')
+    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=True, export_yup=True, export_draco_mesh_compression_enable=False)
+    tris = sum(len(p.vertices) - 2 for o in merged for p in o.data.polygons)
+    print('exported', path, round(os.path.getsize(path) / 1024), 'KB', len(merged), 'meshes', tris, 'tris')

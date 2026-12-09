@@ -38,7 +38,7 @@ Everything is in `app/src/plan/house.js`, in inches, with x = right and y = away
 
 Then run `cd app && npm run check` and open `tools/plan-preview.svg` to see the result.
 
-## Blender exterior
+## Blender exterior and furniture
 The yard, roof, fence, shop, trees and neighbouring homes are modelled in Blender from the same floor plan,
 then loaded by the dashboard as `assets/exterior.glb`, along with brick and shingle textures baked in Blender.
 If those files are missing (for example, when you open `index.html` straight from disk), the dashboard uses its
@@ -47,9 +47,13 @@ built-in shapes instead.
 ```powershell
 node app/tools/plan-json.mjs                                                # floor plan -> blender/plan.json
 blender -b -P blender/build_house.py -- --views front,garage,aerial         # realistic renders -> blender/renders/
-blender -b -P blender/build_house.py -- --export                            # bake textures + app/assets/exterior.glb
+blender -b -P blender/build_house.py -- --export                            # bake textures + app/assets/exterior.glb + furniture.glb
+blender -b -P blender/build_house.py -- --views in_top,in_living,in_primary # interior renders (roof hidden)
 cd app; npm run build                                                       # copies app/assets next to the page
 ```
+Furniture positions live in `app/src/plan/furniture.js`. The dashboard and `blender/furniture.py` both read that file,
+so if you move a piece there and re-export, it moves in both.
+
 `blender/gunsmoke.blend` is saved on every run, so you can open the model in Blender and inspect it.
 
 ## Build

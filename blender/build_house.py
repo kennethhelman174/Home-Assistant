@@ -316,6 +316,12 @@ for x in range(240, 452, 30): canopy('shrub', x, -16, 12, 16, C_SITE)
 for y in range(120, 460, 40): canopy('shrub', -16, y, 12, 16, C_SITE)
 for x in range(12, 130, 30): canopy('shrub', x, -16, 12, 15, C_SITE)
 
+# ------------------------------------------------------------------ furniture (blender/furniture.py, layout from app/src/plan/furniture.js)
+sys.path.insert(0, HERE)
+import furniture
+C_FURN = coll('Furniture')
+furniture.build_all(P, C_FURN)
+
 # ------------------------------------------------------------------ lighting: sky + sun (late afternoon, front faces west = plan -y)
 world = bpy.data.worlds.new('Sky'); scene.world = world; world.use_nodes = True
 wn = world.node_tree; bg = wn.nodes['Background']
@@ -363,10 +369,20 @@ CAMS = {   # (camera position, look-at) in plan inches
     'aerial': ((-900, -1500, 1500), (260, 700, 0)),
     'back': ((900, 1700, 260), (230, 500, 80)),
     'top': ((228, 400, 4200), (228, 401, 0)),
+    # interior views render with the roof hidden (no ceilings are modelled)
+    'in_top': ((228, 380, 1250), (228, 404, 0)),
+    'in_living': ((230, 420, 300), (70, 620, 10)),
+    'in_kitchen': ((210, 470, 260), (60, 280, 20)),
+    'in_primary': ((420, 580, 280), (250, 730, 10)),
+    'in_baths': ((300, 640, 300), (410, 760, 10)),
+    'in_garage': ((480, 260, 260), (320, 110, 20)),
+    'in_retreat': ((250, 420, 260), (400, 290, 20)),
 }
 out_dir = os.path.join(HERE, 'renders'); os.makedirs(out_dir, exist_ok=True)
 for v in VIEWS:
     pos, tgt = CAMS[v]
+    for o in C_ROOF.objects: o.hide_render = v.startswith('in_')
+    cam_d.lens = 24 if v.startswith('in_') and v != 'in_top' else 30
     cam.location = Vector(pos) * S
     cam.rotation_euler = (Vector(tgt) * S - cam.location).to_track_quat('-Z', 'Y').to_euler()
     scene.render.filepath = os.path.join(out_dir, f'{v}.png')
